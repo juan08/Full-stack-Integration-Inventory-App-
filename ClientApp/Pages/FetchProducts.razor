@@ -1,0 +1,88 @@
+@* Route for this component *@
+@page "/fetchproducts"
+@inject HttpClient Http
+
+<h3>Product List</h3> <!-- Header for the product list -->
+
+<ul>
+    @* Display the list of products if loaded, otherwise show 'Loading...' *@
+    @if (products != null)
+    {
+        foreach (var product in products)
+        {
+            <li>@product.Name - $@product.Price</li>
+        }
+    }
+    else
+    {
+        <li>Loading...</li>
+    }
+</ul>
+
+@code {
+    // Array to hold the fetched products
+    private Product[]? products;
+
+    // Called by the framework when the component is initialized
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+
+            // Call the API endpoint to get the product list
+            var response = await Http.GetAsync("/api/productlist");
+
+            if (response.IsSuccessStatusCode)
+            {
+                // Read the response as JSON
+                var json = await response.Content.ReadAsStringAsync();
+                try
+                {
+                    // Deserialize the JSON into an array of Product objects
+                    products = System.Text.Json.JsonSerializer.Deserialize<Product[]>(json, new System.Text.Json.JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+                }
+                catch (System.Text.Json.JsonException jsonEx)
+                {
+                    // Handle JSON deserialization errors
+                    Console.Error.WriteLine($"JSON deserialization error: {jsonEx.Message}");
+                    products = Array.Empty<Product>(); // Fallback to empty list
+                }
+            }
+            else
+            {
+                // Handle unsuccessful API responses
+                Console.Error.WriteLine($"API call failed with status code: {response.StatusCode}");
+                products = Array.Empty<Product>(); // Fallback to empty list
+            }
+        }
+        catch (TaskCanceledException ex) when (ex.CancellationToken == CancellationToken.None)
+        {
+            // Handle request timeout
+            Console.Error.WriteLine("API request timed out.");
+            products = Array.Empty<Product>();
+        }
+        catch (HttpRequestException ex)
+        {
+            // Handle HTTP request errors
+            Console.Error.WriteLine($"Request error: {ex.Message}");
+            products = Array.Empty<Product>();
+        }
+        catch (Exception ex)
+        {
+            // Handle any other unexpected errors
+            Console.WriteLine($"Unexpected error: {ex.Message}");
+        }
+    }
+
+    // Product class representing the product data structure
+    public class Product
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public double Price { get; set; }
+        public int Stock { get; set; }
+    }
+}

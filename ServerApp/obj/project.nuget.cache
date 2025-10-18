@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "3gV10uV7KCo=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\rodrju01\\OneDrive - SOMFY\\Documents\\Coursera\\Full-Stack Integration\\FullStackApp\\ServerApp\\ServerApp.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\rodrju01\\.nuget\\packages\\microsoft.aspnetcore.openapi\\9.0.9\\microsoft.aspnetcore.openapi.9.0.9.nupkg.sha512",
+    "C:\\Users\\rodrju01\\.nuget\\packages\\microsoft.openapi\\1.6.17\\microsoft.openapi.1.6.17.nupkg.sha512"
+  ],
+  "logs": []
+}
